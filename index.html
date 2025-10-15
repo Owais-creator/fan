@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fan Explosion Animation</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    height: 100vh;
+    background-color: #111;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+    color: #fff;
+    font-family: sans-serif;
+  }
+
+  /* ===== FAN ===== */
+  .fan {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    position: relative;
+    background: radial-gradient(circle, #333 30%, #000 70%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .blade {
+    position: absolute;
+    width: 100px;
+    height: 25px;
+    background: linear-gradient(90deg, #bbb, #777);
+    border-radius: 10px;
+    transition: all 0.2s ease;
+  }
+  .blade:nth-child(1) { transform: rotate(0deg) translateX(50px); }
+  .blade:nth-child(2) { transform: rotate(120deg) translateX(50px); }
+  .blade:nth-child(3) { transform: rotate(240deg) translateX(50px); }
+
+  .center {
+    width: 40px;
+    height: 40px;
+    background: #555;
+    border-radius: 50%;
+    position: absolute;
+    z-index: 10;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* ===== LIGHTS ===== */
+  .light-container {
+    margin-top: 50px;
+    display: flex;
+    gap: 20px;
+  }
+  .light {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #222;
+    box-shadow: 0 0 10px #000;
+    transition: all 0.2s ease;
+  }
+
+  /* ===== BUTTON ===== */
+  button {
+    margin-top: 40px;
+    padding: 10px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background: #0f0;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button.off { background: red; color: white; }
+
+  /* ===== BROKEN SCREEN EFFECT ===== */
+.broken {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('./0212d1020c439954b999815eac9ebb9f.gif') center/cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.00s ease-in; /* fast appear */
+  pointer-events: none;
+  z-index: 100;
+  filter: brightness(1.4) contrast(1.2);
+}
+
+</style>
+</head>
+<body>
+
+  <div class="fan" id="fan">
+    <div class="blade"></div>
+    <div class="blade"></div>
+    <div class="blade"></div>
+    <div class="center"></div>
+  </div>
+
+  <div class="light-container">
+    <div class="light" id="l1"></div>
+    <div class="light" id="l2"></div>
+    <div class="light" id="l3"></div>
+  </div>
+
+  <button id="toggle">Turn ON</button>
+
+  <div class="broken" id="broken"></div>
+
+<script>
+const fan = document.getElementById('fan');
+const blades = document.querySelectorAll('.blade');
+const lights = document.querySelectorAll('.light');
+const btn = document.getElementById('toggle');
+const broken = document.getElementById('broken');
+let isOn = false;
+let speed = 1;
+let spinInterval;
+let lightInterval;
+
+btn.addEventListener('click', () => {
+  if (!isOn) {
+    isOn = true;
+    btn.textContent = 'Turn OFF';
+    btn.classList.add('off');
+    startFan();
+    startRGB();
+  } else {
+    stopFan();
+    stopRGB();
+  }
+});
+
+function startFan() {
+  speed = 1;
+  spinInterval = setInterval(() => {
+    speed += 0.5;
+    fan.style.animation = `spin ${1/speed}s linear infinite`;
+
+    if (speed > 10) { // explode point
+      clearInterval(spinInterval);
+      breakFan();
+    }
+  }, 400);
+}
+
+function breakFan() {
+  blades.forEach(b => {
+    b.style.transform += ` translate(${Math.random()*200-100}px, ${Math.random()*200-100}px) rotate(${Math.random()*720}deg)`;
+    b.style.transition = '1s ease';
+  });
+  fan.style.animation = 'none';
+  stopRGB();
+  setTimeout(() => broken.style.opacity = 1, 1200);
+}
+
+function stopFan() {
+  isOn = false;
+  btn.textContent = 'Turn ON';
+  btn.classList.remove('off');
+  clearInterval(spinInterval);
+  fan.style.animation = 'none';
+  broken.style.opacity = 0;
+  blades.forEach((b,i) => {
+    b.style.transition = '0.2s';
+    b.style.transform = `rotate(${i*120}deg) translateX(50px)`;
+  });
+}
+
+function startRGB() {
+  lightInterval = setInterval(() => {
+    lights.forEach(l => {
+      const r = Math.floor(Math.random()*255);
+      const g = Math.floor(Math.random()*255);
+      const b = Math.floor(Math.random()*255);
+      l.style.background = `rgb(${r},${g},${b})`;
+      l.style.boxShadow = `0 0 30px rgb(${r},${g},${b})`;
+    });
+  }, 200);
+}
+
+function stopRGB() {
+  clearInterval(lightInterval);
+  lights.forEach(l => {
+    l.style.background = '#222';
+    l.style.boxShadow = '0 0 10px #000';
+  });
+}
+function breakFan() {
+  blades.forEach(b => {
+    b.style.transform += ` translate(${Math.random()*300-150}px, ${Math.random()*300-150}px) rotate(${Math.random()*1080}deg)`;
+    b.style.transition = '0.6s ease-in';
+  });
+  fan.style.animation = 'none';
+  stopRGB();
+
+  // Ghost sudden appear after speed explosion
+  setTimeout(() => {
+    broken.style.opacity = 1;
+  }, 400);
+
+  // Make it vanish again slowly after few seconds
+  setTimeout(() => {
+    broken.style.opacity = 0;
+  }, 2500);
+}
+
+</script>
+
+</body>
+</html>
